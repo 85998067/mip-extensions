@@ -81,6 +81,8 @@ define(function (require) {
             templates.render(ele, data).then(function (html) {
                 var tempTarget = me.tempHTML(ele);
                 tempTarget.innerHTML = html;
+            }).catch(function (err) {
+                console.error('mip-form: Failed to render template', err);
             });
         },
 

@@ -30,7 +30,9 @@ define(function(require) {
         try {
             var mipAd = require('./mip-' + type);
             mipAd.render(_element, me);
-        } catch (e) {}
+        } catch (e) {
+            console.warn('Failed to render ad of type: ' + type, e);
+        }
 
 
     }

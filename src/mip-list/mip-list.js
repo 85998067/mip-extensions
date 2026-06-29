@@ -79,6 +79,9 @@ define(function (require) {
             else {
                 self.button.innerHTML = '加载失败';
             }
+        }).catch(function (err) {
+            self.button.innerHTML = '加载失败';
+            console.error('mip-list: Failed to fetch more data', err);
         });
     }
 
@@ -129,7 +132,16 @@ define(function (require) {
         // 同步配置数据
         if (element.hasAttribute('synchronous-data')) {
             var script = element.querySelector('script[type="application/json"]');
-            var data = script ? JSON.parse(script.textContent.toString()) : null;
+            var data = null;
+            if (script) {
+                try {
+                    data = JSON.parse(script.textContent.toString());
+                }
+                catch (e) {
+                    console.error('mip-list: Failed to parse synchronous JSON data', e);
+                    return;
+                }
+            }
             renderTemplate.call(self, data);
             return;
         }
@@ -165,6 +177,8 @@ define(function (require) {
                 if (!data.status && data.data) {
                     renderTemplate.call(self, data.data);
                 }
+            }).catch(function (err) {
+                console.error('mip-list: Failed to preload data', err);
             });
         }
     };

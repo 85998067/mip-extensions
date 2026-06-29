@@ -83,13 +83,15 @@ define(function (require) {
             if (res.ok) {
                 res.json().then(function (data) {
                     me._postMessage(data);
+                }).catch(function (e) {
+                    console.error('mip-data: Failed to parse JSON response', e);
                 });
             }
             else {
-                console.error('Fetch rquest failed!');
+                console.error('mip-data: Fetch request failed with status ' + res.status);
             }
         }).catch(function (e) {
-            console.error(e);
+            console.error('mip-data: Fetch request failed', e);
         });
     };
 

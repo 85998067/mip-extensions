@@ -123,6 +123,8 @@ define(function (require) {
         this.progress.setXzhInfo().then(function(data) {
             var icon = dm.create(data);
             sys.appendChild(icon);
+        }).catch(function(err) {
+            console.warn('mip-story: Failed to load xzh info', err);
         });
     };
 

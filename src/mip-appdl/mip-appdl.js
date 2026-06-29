@@ -67,7 +67,9 @@ define(function (require) {
             try {
                 array = new Function('return ' + text)();
             }
-            catch (e) {}
+            catch (e) {
+                console.warn('mip-appdl: Failed to parse texttip attribute', e);
+            }
         }
 
         // 限定最大行数两行

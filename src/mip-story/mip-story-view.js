@@ -84,6 +84,7 @@ define(function (require) {
             ani = document.defaultView.getComputedStyle(obj)['animationName']
                 || document.defaultView.getComputedStyle(obj)['-webkit-animationName'];
         } catch (e) {
+            console.warn('mip-story-view: Failed to get computed animation style', e);
         }
         if (ani && ani != 'none') {
             return true;
