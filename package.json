@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "mip-extension-optimise ./src -o ./dist",
+    "test": "jest --verbose",
     "release": "gren release",
     "presite": "npm run build",
     "site": "node tools/site.js"
@@ -36,6 +37,7 @@
     "fs-extra": "^6.0.0",
     "github-release-notes": "^0.11.0",
     "glob": "^7.1.2",
+    "jest": "^29.7.0",
     "mip-extension-optimizer": "^1.1.3"
   }
 }
