@@ -98,6 +98,11 @@ define(function (require) {
             if (res.ok) {
                 window.location.reload();
             }
+            else {
+                console.error('mip-login: Logout request failed with status ' + res.status);
+            }
+        }).catch(function (err) {
+            console.error('mip-login: Logout request failed', err);
         });
     };
 

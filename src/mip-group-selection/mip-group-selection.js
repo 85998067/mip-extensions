@@ -65,13 +65,15 @@ define(function (require) {
                     if (res.ok) {
                         res.json().then(function (data) {
                             resolve(data);
+                        }).catch(function (e) {
+                            reject('mip-city-selection 组件 JSON 解析失败! ' + e);
                         });
                     }
                     else {
                         reject('mip-city-selection 组件 Fetch 请求失败!');
                     }
                 }).catch(function (e) {
-                    reject('mip-city-selection 组件 Fetch 请求失败!');
+                    reject('mip-city-selection 组件 Fetch 请求失败! ' + e);
                 });
             }
             else if (groupData = ele.querySelector('script[type="application/json"]')) {
@@ -143,6 +145,7 @@ define(function (require) {
             });
         }
         catch (e) {
+            console.warn('mip-group-selection: smooth scrollBy not supported', e);
         }
         // 兜底效果，再scroll一次
         window.scrollBy(0, anchorElement.getBoundingClientRect().top - 10);

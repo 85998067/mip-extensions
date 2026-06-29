@@ -206,6 +206,8 @@ define(function (require) {
                 var tag = document.createElement('div');
                 tag.innerHTML = res.html;
                 element.appendChild(tag);
+            }).catch(function (err) {
+                console.error('mip-experiment: Failed to render template for ' + expGroup, err);
             });
         }
     };

@@ -81,7 +81,7 @@ define(function (require) {
         try {
             window.Viaduct.postMessage(message);
         } catch (e) {
-            // 错误处理
+            console.warn('mip-story-share: Failed to call SearchCraft share', e);
         }
 
     };

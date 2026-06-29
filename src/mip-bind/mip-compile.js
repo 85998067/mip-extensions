@@ -219,6 +219,7 @@ define(function (require) {
             node.removeAttribute(attrName);
         }
         catch (e) {
+            console.warn('bindCompile: Failed to evaluate expression "' + exp + '"', e);
         }
         return value;
     };

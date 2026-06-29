@@ -46,6 +46,7 @@ define(function (require) {
             +   'try {'
             +       'return ' + exp
             +   '} catch (e) {'
+            +       'console && console.warn && console.warn("bindWatcher: Failed to evaluate expression: ' + exp.replace(/'/g, "\\'") + '", e)'
             +   '}'
             + '}'
         ));
