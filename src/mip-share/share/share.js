@@ -281,7 +281,7 @@ define(function (require) {
                     /* eslint-disable max-len */
                     var qqUrl = 'url=' + encodeURIComponent(opt.url) + '&successurl=' + encodeURIComponent(window.location.href) + '&summary=' + opt.content + '&title=' + opt.title + '&pics=' + encodeURIComponent(opt.iconUrl);
                     /* eslint-enable max-len */
-                    window.open('http://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?' + qqUrl);
+                    window.open('https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?' + qqUrl);
                 };
             }
             return fn;
@@ -314,7 +314,7 @@ define(function (require) {
             } else {
                 // 普通浏览器
                 fn = function (opt) {
-                    window.open('http://v.t.sina.com.cn/share/share.php?url=' + encodeURIComponent(opt.url) + '&title=' + encodeURIComponent(opt.title));
+                    window.open('https://v.t.sina.com.cn/share/share.php?url=' + encodeURIComponent(opt.url) + '&title=' + encodeURIComponent(opt.title));
                 };
             }
             return fn;

@@ -257,7 +257,10 @@ define(function (require) {
                         url: messageUrl
                     }
                 };
-                window.parent.postMessage(message, '*');
+                var targetOrigin = document.referrer
+                    ? (new URL(document.referrer)).origin
+                    : location.origin;
+                window.parent.postMessage(message, targetOrigin);
             }
             else if (hasFetch.trim()) {
                 me.fetchUrl(hasFetch);

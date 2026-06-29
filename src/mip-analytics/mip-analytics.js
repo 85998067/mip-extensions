@@ -156,7 +156,13 @@ define(function (require) {
             ancestors.forEach(function (dom) {
                 util.event.delegate(dom, eventTag, eventName, function (event) {
                     var params = this.getAttribute('data-click') || '';
-                    var paramsObj = (new Function('return ' + params))();
+                    var paramsObj;
+                    try {
+                        paramsObj = JSON.parse(params);
+                    }
+                    catch (e) {
+                        paramsObj = undefined;
+                    }
 
                     log.send(el, paramsObj);
                 }, false);

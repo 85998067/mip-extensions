@@ -12,6 +12,11 @@ define(function (require) {
 
         var code = element.getAttribute('sspId');
 
+        // Validate sspId to prevent script injection
+        if (!code || !/^[\w-]+$/.test(code)) {
+            return;
+        }
+
         var node = document.createElement('script');
         node.src = '//dup.baidustatic.com/js/os.js';
         element.appendChild(node);

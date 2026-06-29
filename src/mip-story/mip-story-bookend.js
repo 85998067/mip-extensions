@@ -47,7 +47,7 @@ define(function (require) {
         },
         {
             "cover": "https://mipstatic.baidu.com/static/mip-static/mip-story/static/img/rec2.jpg",
-            "url": "http://story.soogif.com/story/access/41",
+            "url": "https://story.soogif.com/story/access/41",
             "title": "梅西丢球：盘点世界杯十大罚球时刻",
             "from": "SOOGIF",
             "fromUrl": ""
