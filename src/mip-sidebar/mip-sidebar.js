@@ -8,6 +8,7 @@
 define(function (require) {
     var customElement = require('customElement').create();
     var util = require('util');
+    var maskUtil = require('_shared/mask');
 
     /**
      * [toggle 打开或关闭 sidebar 入口]
@@ -87,29 +88,18 @@ define(function (require) {
      * [openMask 打开遮盖层]
      */
     function openMask() {
-
         var self = this;
-
-        // 不存在遮盖层时先创建
         if (!self.maskElement) {
-
-            var mask = document.createElement('div');
-            mask.id = 'MIP-' + self.id.toUpperCase() + '-MASK';
-            mask.className = 'MIP-SIDEBAR-MASK';
-            mask.setAttribute('data-side', self.side);
-
-            // 与mip-sidebar 同级dom
-            self.element.parentNode.appendChild(mask);
-            mask.addEventListener('touchmove', function (evt) {
-                evt.preventDefault();
-            }, false);
-
-            self.maskElement = mask;
+            self.maskElement = maskUtil.createMask({
+                element: self.element,
+                id: 'MIP-' + self.id.toUpperCase() + '-MASK',
+                className: 'MIP-SIDEBAR-MASK',
+                extraAttrs: {'data-side': self.side}
+            });
         }
 
         self.maskElement.setAttribute('on', 'tap:' + self.id + '.close');
-
-        self.maskElement.style.display = 'block';
+        maskUtil.showMask(self.maskElement);
 
         // 触发重绘
         self.maskElement.offsetWidth;
@@ -127,7 +117,7 @@ define(function (require) {
         if (self.maskElement) {
             self.maskElement.removeAttribute('open');
             setTimeout(function () {
-                self.maskElement.style.display = 'none';
+                maskUtil.hideMask(self.maskElement);
                 self.runing = false;
             }, 500);
         }

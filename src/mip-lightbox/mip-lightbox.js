@@ -10,6 +10,7 @@ define(function (require) {
     var fixedElement = require('fixed-element');
     var util = require('util');
     var Gesture = util.Gesture;
+    var maskUtil = require('_shared/mask');
     var scrollTop = {
         body: 0,
         documentElement: 0,
@@ -187,42 +188,24 @@ define(function (require) {
      * [openMask 打开浮层]
      */
     function openMask() {
-
         var self = this;
-
-        // 不存在遮盖层时先创建
         if (!self.maskElement) {
-
-            var mask = document.createElement('div');
-            mask.id = 'MIP-LLIGTBOX-MASK';
-            mask.setAttribute('on', 'tap:' + self.id + '.close');
-            mask.style.display = 'block';
-
-            // 与mip-lightbox 同级dom
-            self.element.parentNode.appendChild(mask);
-            if (!self.scroll) {
-                mask.addEventListener('touchmove', function (evt) {
-                    evt.preventDefault();
-                }, false);
-            }
-            self.maskElement = mask;
-
+            self.maskElement = maskUtil.createMask({
+                element: self.element,
+                id: 'MIP-LLIGTBOX-MASK',
+                closeTarget: self.id,
+                preventTouch: !self.scroll
+            });
         }
-
-        // 样式设置
-        util.css(self.maskElement, {display: 'block'});
-
+        maskUtil.showMask(self.maskElement);
     }
 
     /**
      * [closeMask 关闭遮盖层]
-     *
      */
     function closeMask() {
-        if (this.maskElement) {
-            util.css(this.maskElement, {display: 'none'});
-            clearInterval(this.interval);
-        }
+        maskUtil.hideMask(this.maskElement);
+        clearInterval(this.interval);
     }
 
     /**

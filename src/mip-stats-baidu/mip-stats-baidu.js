@@ -10,6 +10,7 @@ define(function (require) {
     var util = require('util');
     var Gesture = util.Gesture;
     var fn = require('util').fn;
+    var statsBinding = require('_shared/stats-binding');
 
     var customElement = require('customElement').create();
 
@@ -105,123 +106,24 @@ define(function (require) {
 
     // 绑定事件追踪
     function bindEle() {
-
-        // 获取所有需要触发的dom
-        var tagBox = document.querySelectorAll('*[data-stats-baidu-obj]');
-
-        for (var index = 0; index < tagBox.length; index++) {
-            var statusData = tagBox[index].getAttribute('data-stats-baidu-obj');
-
-            /**
-             * 检测statusData是否存在
-             */
-            if (!statusData) {
-                continue;
-            }
-
-            try {
-                statusData = JSON.parse(decodeURIComponent(statusData));
-            }
-            catch (e) {
-                console.warn('事件追踪data-stats-baidu-obj数据不正确');
-                continue;
-            }
-
-            var eventType = statusData.type;
-
-            /**
-             * 检测传递数据是否存在
-             */
-            if (!statusData.data) {
-                continue;
-            }
-
-            // 格式化数据
-            var data = buildArray(statusData.data);
-
-            if (eventType !== 'click' && eventType !== 'mouseup' && eventType !== 'load') {
-                // 事件限制到click,mouseup,load(直接触发)
-                continue;
-            }
-
-            if (tagBox[index].classList.contains('mip-stats-eventload')) {
-                continue;
-            }
-
-            tagBox[index].classList.add('mip-stats-eventload');
-
-            if (eventType === 'load') {
+        statsBinding.bindEle({
+            attrName: 'data-stats-baidu-obj',
+            pushData: function (data) {
                 window._hmt.push(data);
+            },
+            createGesture: function (element, handler) {
+                if (fn.hasTouch()) {
+                    var gesture = new Gesture(element);
+                    gesture.on('tap', handler);
+                }
+                else {
+                    element.addEventListener('click', handler, false);
+                }
             }
-            // 解决on=tap: 和click冲突短线方案
-            // TODO 这个为短线方案
-            else if (eventType === 'click'
-                && tagBox[index].hasAttribute('on')
-                && tagBox[index].getAttribute('on').match('tap:')
-                && fn.hasTouch()) {
-                var gesture = new Gesture(tagBox[index]);
-                gesture.on('tap', eventHandler);
-            }
-            else {
-                tagBox[index].addEventListener(eventType, eventHandler, false);
-            }
-        }
+        });
     }
 
-    // 事件触发
-    function eventHandler(event) {
-        var tempData = this.getAttribute('data-stats-baidu-obj');
-        if (!tempData) {
-            return;
-        }
-        var statusJson;
-        try {
-            statusJson = JSON.parse(decodeURIComponent(tempData));
-        }
-        catch (e) {
-            console.warn('事件追踪data-stats-baidu-obj数据不正确');
-            return;
-        }
-        if (!statusJson.data) {
-            return;
-        }
-
-        var attrData =  buildArray(statusJson.data);
-        window._hmt.push(attrData);
-    }
-
-    /**
-     * 数据换转 兼容两种格式
-     *
-     * @param {string} arrayStr 百度统计用户配置数据
-     * @example (不需要处理) ["_trackPageview", "/mip-stats/sheji"]
-     * @example (需要处理) "[_trackPageview, /mip-stats/sheji]"
-     *
-     * @return {Object} ["_trackPageview", "/mip-stats/sheji"]
-     */
-    function buildArray(arrayStr) {
-        if (!arrayStr) {
-            return;
-        }
-
-        // (不需要处理) ["_trackPageview", "/mip-stats/sheji"]
-        if (typeof arrayStr === 'object') {
-            return arrayStr;
-        }
-
-        var strArr = arrayStr.slice(1, arrayStr.length - 1).split(',');
-        var newArray = [];
-
-        for (var index = 0; index < strArr.length; index++) {
-            var item = strArr[index].replace(/(^\s*)|(\s*$)/g, '').replace(/\'/g, '');
-            if (item === 'false' || item === 'true') {
-                item = Boolean(item);
-            }
-
-            newArray.push(item);
-        }
-        return newArray;
-    }
+    var buildArray = statsBinding.buildArray;
 
     /**
      * 解决来自百度搜索，内外域名不一致问题

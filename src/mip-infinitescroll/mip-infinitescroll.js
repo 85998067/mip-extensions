@@ -8,6 +8,7 @@ define(function (require) {
     var util = require('util');
     var templates = require('templates');
     var fetchJsonp = require('fetch-jsonp');
+    var urlBuilder = require('_shared/url-builder');
     var customElement = require('customElement').create();
     var InfiniteScroll = require('./infinitescroll');
     var infiniteScroll = null;
@@ -20,15 +21,7 @@ define(function (require) {
      */
     function getUrl(src) {
         var self = this;
-        var url = src;
-        if (src.indexOf('?') > 0) {
-            url += src[src.length - 1] === '?' ? '' : '&';
-            url += self.params.pnName + '=' + self.params.pn;
-        }
-        else {
-            url += '?' + self.params.pnName + '=' + self.params.pn;
-        }
-        return url;
+        return urlBuilder.appendParam(src, self.params.pnName, self.params.pn);
     }
 
     /**

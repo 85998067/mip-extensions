@@ -8,6 +8,7 @@ define(function (require) {
     var customElement = require('customElement').create();
     var templates = require('templates');
     var fetchJsonp = require('fetch-jsonp');
+    var urlBuilder = require('_shared/url-builder');
 
     /**
      * [renderTemplate 获取模板]
@@ -98,16 +99,7 @@ define(function (require) {
         if (!pnName || !pn) {
             return;
         }
-        var url = src;
-        if (src.indexOf('?') > 0) {
-            url += src[src.length - 1] === '?' ? '' : '&';
-            url += pnName + '=' + pn;
-        }
-        else {
-            url += '?' + pnName + '=' + pn;
-        }
-
-        return url;
+        return urlBuilder.appendParam(src, pnName, pn);
     }
 
     /**

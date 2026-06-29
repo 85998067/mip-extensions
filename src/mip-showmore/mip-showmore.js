@@ -8,6 +8,7 @@ define(function (require) {
     var customElement = require('customElement').create();
     var util = require('util');
     var viewport = require('viewport');
+    var heightAni = require('_shared/height-animation').heightAni;
     var timeoutArray = [];
     var increaseId = 0;
 
@@ -300,7 +301,7 @@ define(function (require) {
                 }.bind(undefined, this, clickBtn);
             }
         }
-        heightAni({
+        var ids = heightAni({
             ele: this.showBox,
             type: opt.type,
             transitionTime: opt.aniTime,
@@ -308,6 +309,7 @@ define(function (require) {
             oriHeight: opt.oriHeight,
             cbFun: opt.cbFun
         });
+        timeoutArray[this.showBox.id] = ids;
     };
 
     Showmore.prototype._toggleClickBtn = function (clickBtn, status) {
@@ -447,97 +449,6 @@ define(function (require) {
             instan && instan.instance && !instan.instance.initialized &&instan.instance.init()
         })
     };
-
-     /**
-         * Make height transiton for element that has unknown height.
-         * height transiton from 0px/40px to whatever height element will be.
-         *
-         * author&maintainer liangjiaying<jiaojiaomao220@163.com>
-         *
-         * @param  {Object} opt options
-         * @example
-         * {
-         *     "ele": document.getElementById('id1'), // target DOM
-         *     "type": "fold",                  // "fold" or "unfold"
-         *     "transitionTime": "0.3",         // seconds, animation time
-         *     "tarHeight": "140px",            // DOM height when animation ends
-         *     "oriHeight": "20px",             // DOM height when animation begins
-         *     "cbFun": function() {}.bind()    //callback, exec after animation
-         * }
-     */
-    function heightAni(opt) {
-        var element = opt.ele;
-        var type = opt.type;
-        var transitionTime;
-        var timeoutArr = timeoutArray || [];
-
-        if (!type || !element) {
-            return;
-        }
-
-        if (opt.transitionTime === undefined || isNaN(opt.transitionTime)) {
-            // if transition time is not set, set into 0.24s
-            transitionTime = 0.24;
-        }
-        else {
-            // '0.2s' -> 0.2, 20 -> 1, -0.5 -> 0.5
-            transitionTime = Math.min(parseFloat(opt.transitionTime), 1);
-        }
-
-        // use ?: to make sure oriHeight won't be rewrite when opt.oriHeight is set to 0
-        var oriHeight = (opt.oriHeight !== undefined ? opt.oriHeight : getComputedStyle(element).height);
-        var tarHeight;
-        var cbFun = opt.cbFun || function () {};
-
-        if (type === 'unfold') {
-
-            // make sure tarHeight won't be rewrite when opt.tarHeight is set to 0
-            if (opt.tarHeight !== undefined) {
-                tarHeight = opt.tarHeight;
-            }
-            else {
-                // before set height to auto, remove animation.
-                // or bad animation happens in iphone 4s
-                element.style.transition = 'height 0s';
-                element.style.height = 'auto';
-                tarHeight = getComputedStyle(element).height;
-            }
-
-            // set height to auto after transition,
-            // in case of height change of inside element later.
-            var timeout1 = setTimeout(function () {
-                // before set height to auto, remove animation.
-                // or bad animation happens in iphone 4s
-                element.style.transition = 'height 0s';
-                element.style.height = 'auto';
-            }, transitionTime * 1000);
-            timeoutArr[0] = timeout1;
-        }
-        else if (type === 'fold') {
-            tarHeight = opt.tarHeight || 0;
-        }
-
-        element.style.height = oriHeight;
-        element.style.transition = 'height ' + transitionTime + 's';
-        
-        // now start the animation
-
-        var timeout2 = requestAnimationFrame ?  (requestAnimationFrame)(function () {
-            // XXX: in setTimeout, or there won't be any animation
-            element.style.height = tarHeight;
-        }) : setTimeout(function(){
-            element.style.height = tarHeight;
-        },10);
-        // after transition, exec callback functions
-        var timeout3 = setTimeout(function () {
-            cbFun();
-        }, transitionTime * 1000);
-
-        // save timeout, for later clearTimeout
-        timeoutArr[element.id] = timeoutArr[element.id] || [];
-        timeoutArr[element.id][1] = timeout2;
-        timeoutArr[element.id][2] = timeout3;
-    }
 
     /**
      * get real height of DOM without height restrictions
