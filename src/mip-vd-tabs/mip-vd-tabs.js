@@ -373,7 +373,10 @@ define(function (require) {
             };
 
             if (window.parent !== window) {
-                window.parent.postMessage(message, '*');
+                var targetOrigin = document.referrer
+                    ? (new URL(document.referrer)).origin
+                    : location.origin;
+                window.parent.postMessage(message, targetOrigin);
             }
             else {
                 location.href = href;

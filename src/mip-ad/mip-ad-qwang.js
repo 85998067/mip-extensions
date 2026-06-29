@@ -18,6 +18,18 @@ define(function (require) {
         var cpropsid = domEle.getAttribute('cpro_psid');
         var cpropswidth = domEle.getAttribute('cpro_pswidth') || 'auto';
         var cpropsheight = domEle.getAttribute('cpro_psheight') || '230';
+
+        // Validate inputs to prevent script injection
+        if (!cpropsid || !/^[\w-]+$/.test(cpropsid)) {
+            return;
+        }
+        if (cpropswidth !== 'auto' && !/^\d+$/.test(cpropswidth)) {
+            cpropswidth = 'auto';
+        }
+        if (!/^\d+$/.test(cpropsheight)) {
+            cpropsheight = '230';
+        }
+
         var scriptHtml = [
                 'var cpro_psid ="' + cpropsid + '";',
                 'var cpro_pswidth ="' + cpropswidth + '";',

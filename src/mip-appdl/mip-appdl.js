@@ -55,6 +55,14 @@ define(function (require) {
      *
      * @return {string} [拼接后的html字符串]
      */
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
     function getShowText() {
         var element = this;
         var text = element.getAttribute('texttip');
@@ -65,14 +73,18 @@ define(function (require) {
         // 字符串转换为数组
         if (text) {
             try {
-                array = new Function('return ' + text)();
+                array = JSON.parse(text);
             }
             catch (e) {}
         }
 
+        if (!Array.isArray(array)) {
+            array = [];
+        }
+
         // 限定最大行数两行
         for (index = 0; index < Math.min(2, array.length); index++) {
-            showText.push('<p>' + array[index] + '</p>');
+            showText.push('<p>' + escapeHtml(array[index]) + '</p>');
         }
         showText.push('</div>');
 
